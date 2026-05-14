@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management API</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1f2d45;
+    --accent: #00d4ff;
+    --green: #00ff88;
+    --red: #ff4757;
+    --orange: #ffa502;
+    --purple: #a855f7;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --get: #00d4ff;
+    --post: #00ff88;
+    --put: #ffa502;
+    --delete: #ff4757;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .header-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .header-title span { color: var(--accent); }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .container { display: flex; height: calc(100vh - 73px); }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 8px 20px;
+  }
+  .endpoint-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .endpoint-item:hover { background: rgba(255,255,255,0.04); }
+  .endpoint-item.active {
+    background: rgba(0,212,255,0.08);
+    border-left-color: var(--accent);
+  }
+  .method-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    min-width: 52px;
+    text-align: center;
+  }
+  .GET { background: rgba(0,212,255,0.15); color: var(--get); }
+  .POST { background: rgba(0,255,136,0.15); color: var(--post); }
+  .PUT { background: rgba(255,165,2,0.15); color: var(--put); }
+  .DELETE { background: rgba(255,71,87,0.15); color: var(--delete); }
+  .endpoint-path { font-size: 12px; color: var(--text); opacity: 0.8; }
+
+  /* Main */
+  .main { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* Try It Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .panel-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  .panel-desc { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .url-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.3);
+  }
+  .url-method {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 6px;
+    min-width: 70px;
+    text-align: center;
+  }
+  .url-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+  }
+  .url-input:focus { border-color: var(--accent); }
+  .send-btn {
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border: none;
+    color: #000;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: opacity 0.2s;
+  }
+  .send-btn:hover { opacity: 0.85; }
+
+  .body-area { padding: 16px 20px; }
+  .body-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .body-input {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    line-height: 1.6;
+  }
+  .body-input:focus { border-color: var(--accent); }
+
+  /* Response */
+  .response-panel {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .response-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.02);
+  }
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-200 { background: rgba(0,255,136,0.15); color: var(--green); }
+  .status-201 { background: rgba(0,255,136,0.15); color: var(--green); }
+  .status-404 { background: rgba(255,71,87,0.15); color: var(--red); }
+  .status-400 { background: rgba(255,165,2,0.15); color: var(--orange); }
+  .response-time { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .response-body {
+    padding: 20px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--green);
+    white-space: pre;
+    overflow-x: auto;
+    min-height: 80px;
+  }
+
+  /* Endpoints Reference */
+  .endpoints-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .ep-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ep-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .ep-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .ep-path { font-size: 13px; color: var(--text); }
+  .ep-desc { font-size: 11px; color: var(--muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* Loading */
+  .loading { display: none; }
+  .loading.show { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 12px; padding: 12px 20px; }
+  .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🎓</div>
+  <div>
+    <div class="header-title">Student <span>Management</span> API</div>
+    <div style="font-size:11px;color:var(--muted);">REST API Interactive Tester</div>
+  </div>
+  <div class="header-badge">v1.0 LIVE</div>
+</div>
+
+<div class="container">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Students</div>
+      <div class="endpoint-item active" onclick="loadEndpoint('GET','/api/students','get-all')">
+        <span class="method-badge GET">GET</span>
+        <span class="endpoint-path">/students</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('POST','/api/students','create')">
+        <span class="method-badge POST">POST</span>
+        <span class="endpoint-path">/students</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('GET','/api/students/{id}','get-one')">
+        <span class="method-badge GET">GET</span>
+        <span class="endpoint-path">/students/{id}</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('PUT','/api/students/{id}','update')">
+        <span class="method-badge PUT">PUT</span>
+        <span class="endpoint-path">/students/{id}</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('DELETE','/api/students/{id}','delete')">
+        <span class="method-badge DELETE">DELETE</span>
+        <span class="endpoint-path">/students/{id}</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Courses</div>
+      <div class="endpoint-item" onclick="loadEndpoint('GET','/api/courses','get-courses')">
+        <span class="method-badge GET">GET</span>
+        <span class="endpoint-path">/courses</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('POST','/api/courses','create-course')">
+        <span class="method-badge POST">POST</span>
+        <span class="endpoint-path">/courses</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('POST','/api/students/{id}/enroll','enroll')">
+        <span class="method-badge POST">POST</span>
+        <span class="endpoint-path">/students/{id}/enroll</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Grades</div>
+      <div class="endpoint-item" onclick="loadEndpoint('GET','/api/students/{id}/grades','get-grades')">
+        <span class="method-badge GET">GET</span>
+        <span class="endpoint-path">/students/{id}/grades</span>
+      </div>
+      <div class="endpoint-item" onclick="loadEndpoint('POST','/api/grades','add-grade')">
+        <span class="method-badge POST">POST</span>
+        <span class="endpoint-path">/grades</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Auth</div>
+      <div class="endpoint-item" onclick="loadEndpoint('POST','/api/auth/login','login')">
+        <span class="method-badge POST">POST</span>
+        <span class="endpoint-path">/auth/login</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--get)">5</div>
+        <div class="stat-label">GET Endpoints</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--post)">5</div>
+        <div class="stat-label">POST Endpoints</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--put)">1</div>
+        <div class="stat-label">PUT Endpoints</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--delete)">1</div>
+        <div class="stat-label">DELETE Endpoints</div>
+      </div>
+    </div>
+
+    <!-- Try It -->
+    <div class="section-title">▶ Try It Live</div>
+    <div class="panel">
+      <div class="panel-header">
+        <div id="panel-method-badge" class="method-badge GET url-method">GET</div>
+        <div class="panel-title" id="panel-title">Get All Students</div>
+        <div class="panel-desc" id="panel-desc">Returns list of all students</div>
+      </div>
+      <div class="url-bar">
+        <div id="url-method-badge" class="method-badge GET url-method" style="min-width:60px">GET</div>
+        <input class="url-input" id="url-input" value="/api/students" readonly>
+        <button class="send-btn" onclick="sendRequest()">▶ SEND</button>
+      </div>
+      <div class="body-area" id="body-area" style="display:none">
+        <div class="body-label">Request Body (JSON)</div>
+        <textarea class="body-input" id="body-input" placeholder='{"key": "value"}'></textarea>
+      </div>
+    </div>
+
+    <!-- Response -->
+    <div class="section-title">◀ Response</div>
+    <div class="response-panel">
+      <div class="response-header">
+        <span style="font-size:12px;color:var(--muted)">Status:</span>
+        <span class="status-badge status-200" id="status-badge">200 OK</span>
+        <span class="response-time" id="response-time">— ms</span>
+      </div>
+      <div class="loading" id="loading">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span>Sending request...</span>
+      </div>
+      <div class="response-body" id="response-body">{
+  "message": "Click SEND to test the endpoint",
+  "tip": "Select an endpoint from the sidebar"
+}</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Mock database
+const db = {
+  students: [
+    { id: 1, name: "Ali Hassan", roll: "2021-QUEST-001", dept: "CS", semester: 6, cgpa: 3.7, email: "ali@quest.edu.pk" },
+    { id: 2, name: "Fatima Noor", roll: "2021-QUEST-002", dept: "EE", semester: 6, cgpa: 3.9, email: "fatima@quest.edu.pk" },
+    { id: 3, name: "Khuda Bux", roll: "2022-QUEST-042", dept: "CS", semester: 4, cgpa: 3.5, email: "khuda@quest.edu.pk" },
+  ],
+  courses: [
+    { id: 1, name: "Data Structures", code: "CS-301", credits: 3, instructor: "Dr. Ahmed" },
+    { id: 2, name: "Digital Logic Design", code: "EE-201", credits: 3, instructor: "Dr. Mirza" },
+    { id: 3, name: "Applied Calculus", code: "MATH-101", credits: 3, instructor: "Prof. Khan" },
+  ],
+  grades: [
+    { studentId: 3, courseId: 1, marks: 82, grade: "B+", semester: 4 },
+    { studentId: 3, courseId: 3, marks: 91, grade: "A", semester: 4 },
+  ]
+};
+
+const endpoints = {
+  'get-all': {
+    method: 'GET', url: '/api/students',
+    title: 'Get All Students', desc: 'Returns list of all students',
+    showBody: false,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, count: db.students.length, data: db.students } })
+  },
+  'create': {
+    method: 'POST', url: '/api/students',
+    title: 'Create Student', desc: 'Add a new student',
+    showBody: true,
+    defaultBody: `{\n  "name": "Zain Ahmed",\n  "roll": "2023-QUEST-055",\n  "dept": "CS",\n  "semester": 2,\n  "email": "zain@quest.edu.pk"\n}`,
+    handler: (body) => {
+      const s = { id: db.students.length + 1, ...body, cgpa: 0.0 };
+      db.students.push(s);
+      return { status: 201, label: '201 Created', data: { success: true, message: "Student created successfully", data: s } };
+    }
+  },
+  'get-one': {
+    method: 'GET', url: '/api/students/3',
+    title: 'Get Student by ID', desc: 'Returns single student',
+    showBody: false,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, data: db.students[2] } })
+  },
+  'update': {
+    method: 'PUT', url: '/api/students/3',
+    title: 'Update Student', desc: 'Update student info',
+    showBody: true,
+    defaultBody: `{\n  "semester": 5,\n  "cgpa": 3.6\n}`,
+    handler: (body) => {
+      db.students[2] = { ...db.students[2], ...body };
+      return { status: 200, label: '200 OK', data: { success: true, message: "Student updated", data: db.students[2] } };
+    }
+  },
+  'delete': {
+    method: 'DELETE', url: '/api/students/3',
+    title: 'Delete Student', desc: 'Remove a student',
+    showBody: false,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, message: "Student deleted successfully", deletedId: 3 } })
+  },
+  'get-courses': {
+    method: 'GET', url: '/api/courses',
+    title: 'Get All Courses', desc: 'Returns all courses',
+    showBody: false,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, count: db.courses.length, data: db.courses } })
+  },
+  'create-course': {
+    method: 'POST', url: '/api/courses',
+    title: 'Create Course', desc: 'Add new course',
+    showBody: true,
+    defaultBody: `{\n  "name": "Operating Systems",\n  "code": "CS-401",\n  "credits": 3,\n  "instructor": "Dr. Siddiqui"\n}`,
+    handler: (body) => {
+      const c = { id: db.courses.length + 1, ...body };
+      db.courses.push(c);
+      return { status: 201, label: '201 Created', data: { success: true, message: "Course created", data: c } };
+    }
+  },
+  'enroll': {
+    method: 'POST', url: '/api/students/3/enroll',
+    title: 'Enroll in Course', desc: 'Enroll student in a course',
+    showBody: true,
+    defaultBody: `{\n  "courseId": 2\n}`,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, message: "Student enrolled in course successfully", student: "Khuda Bux", course: "Digital Logic Design" } })
+  },
+  'get-grades': {
+    method: 'GET', url: '/api/students/3/grades',
+    title: 'Get Student Grades', desc: 'Returns grades of a student',
+    showBody: false,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, student: "Khuda Bux", grades: db.grades, cgpa: 3.5 } })
+  },
+  'add-grade': {
+    method: 'POST', url: '/api/grades',
+    title: 'Add Grade', desc: 'Submit a grade for student',
+    showBody: true,
+    defaultBody: `{\n  "studentId": 3,\n  "courseId": 2,\n  "marks": 88,\n  "grade": "A-",\n  "semester": 4\n}`,
+    handler: (body) => {
+      db.grades.push(body);
+      return { status: 201, label: '201 Created', data: { success: true, message: "Grade recorded", data: body } };
+    }
+  },
+  'login': {
+    method: 'POST', url: '/api/auth/login',
+    title: 'Login', desc: 'Get JWT token',
+    showBody: true,
+    defaultBody: `{\n  "email": "admin@quest.edu.pk",\n  "password": "admin123"\n}`,
+    handler: () => ({ status: 200, label: '200 OK', data: { success: true, token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIn0.abc123xyz", expiresIn: "24h", user: { id: 1, role: "admin", name: "Admin" } } })
+  }
+};
+
+let currentEndpoint = 'get-all';
+
+function loadEndpoint(method, url, key) {
+  currentEndpoint = key;
+  const ep = endpoints[key];
+
+  // Update sidebar active
+  document.querySelectorAll('.endpoint-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  // Update panel
+  const mClass = ep.method;
+  document.getElementById('panel-title').textContent = ep.title;
+  document.getElementById('panel-desc').textContent = ep.desc;
+  document.getElementById('url-input').value = ep.url;
+
+  const pmb = document.getElementById('panel-method-badge');
+  const umb = document.getElementById('url-method-badge');
+  pmb.textContent = ep.method;
+  pmb.className = `method-badge ${mClass}`;
+  umb.textContent = ep.method;
+  umb.className = `method-badge ${mClass} url-method`;
+
+  // Show/hide body
+  const bodyArea = document.getElementById('body-area');
+  bodyArea.style.display = ep.showBody ? 'block' : 'none';
+  if (ep.showBody && ep.defaultBody) {
+    document.getElementById('body-input').value = ep.defaultBody;
+  }
+
+  // Reset response
+  document.getElementById('response-body').textContent = '{\n  "message": "Click SEND to test"\n}';
+  document.getElementById('status-badge').textContent = '—';
+  document.getElementById('status-badge').className = 'status-badge status-200';
+  document.getElementById('response-time').textContent = '— ms';
+}
+
+function sendRequest() {
+  const ep = endpoints[currentEndpoint];
+  const loading = document.getElementById('loading');
+  const respBody = document.getElementById('response-body');
+  const statusBadge = document.getElementById('status-badge');
+  const respTime = document.getElementById('response-time');
+
+  loading.classList.add('show');
+  respBody.style.display = 'none';
+
+  const delay = 400 + Math.random() * 600;
+  const start = Date.now();
+
+  setTimeout(() => {
+    let body = {};
+    if (ep.showBody) {
+      try { body = JSON.parse(document.getElementById('body-input').value); } catch(e) { body = {}; }
+    }
+
+    const result = ep.handler(body);
+    const elapsed = Date.now() - start;
+
+    loading.classList.remove('show');
+    respBody.style.display = 'block';
+    respBody.textContent = JSON.stringify(result.data, null, 2);
+    statusBadge.textContent = result.label;
+    statusBadge.className = `status-badge status-${result.status}`;
+    respTime.textContent = `${elapsed}ms`;
+  }, delay);
+}
+</script>
+</body>
+</html>
